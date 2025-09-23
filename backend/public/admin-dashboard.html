@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - E-commerce</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e1e5e9;
+            padding-bottom: 1rem;
+        }
+
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .nav-btn:not(.active):hover {
+            background: #e1e5e9;
+        }
+
+        .content-section {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .form-container {
+            display: none;
+            background: #f9f9f9;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .table img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: black;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .dashboard-nav {
+                flex-wrap: wrap;
+            }
+
+            .table {
+                font-size: 0.875rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Admin Dashboard</h1>
+        <div class="header-right">
+            <div class="user-info">
+                <span>Welcome, <span id="adminName">Admin</span></span>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Dashboard Navigation -->
+        <nav class="dashboard-nav">
+            <button class="nav-btn active" onclick="showSection('dashboard')">Dashboard</button>
+            <button class="nav-btn" onclick="showSection('categories')">Categories</button>
+            <button class="nav-btn" onclick="showSection('products')">Products</button>
+            <button class="nav-btn" onclick="showSection('users')">Users</button>
+        </nav>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <h2 class="section-title">Dashboard Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalUsers">-</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalProducts">-</div>
+                    <div class="stat-label">Total Products</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCategories">-</div>
+                    <div class="stat-label">Total Categories</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="activeProducts">-</div>
+                    <div class="stat-label">Active Products</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories Section -->
+        <div id="categories" class="content-section">
+            <h2 class="section-title">Categories</h2>
+            <button class="add-btn" onclick="showCategoryForm()">+ Add Category</button>
+            
+            <div id="categoryFormContainer" class="form-container">
+                <form id="categoryForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="categoryName">Name *</label>
+                            <input type="text" id="categoryName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="categoryDescription">Description</label>
+                            <textarea id="categoryDescription"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="categoryImage">Image</label>
+                            <input type="file" id="categoryImage" accept="image/*">
+                        </div>
+                        <div class="form-group">
+                            <label for="categoryActive">Status</label>
+                            <select id="categoryActive">
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save Category</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideCategoryForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="categoriesMessage"></div>
+            <div id="categoriesLoading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+            </div>
+            <table class="table" id="categoriesTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="categoriesTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Products Section -->
+        <div id="products" class="content-section">
+            <h2 class="section-title">Products</h2>
+            <button class="add-btn" onclick="showProductForm()">+ Add Product</button>
+            
+            <div id="productFormContainer" class="form-container">
+                <form id="productForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="productName">Name *</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productCategory">Category *</label>
+                            <select id="productCategory" required>
+                                <option value="">Select Category</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="productPrice">Price *</label>
+                            <input type="number" id="productPrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productDiscountPrice">Discount Price</label>
+                            <input type="number" id="productDiscountPrice" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="productStock">Stock *</label>
+                            <input type="number" id="productStock" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productBrand">Brand</label>
+                            <input type="text" id="productBrand">
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label for="productDescription">Description *</label>
+                            <textarea id="productDescription" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="productImages">Images *</label>
+                            <input type="file" id="productImages" accept="image/*" multiple required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productTags">Tags (comma separated)</label>
+                            <input type="text" id="productTags" placeholder="tag1, tag2, tag3">
+                        </div>
+                        <div class="form-group">
+                            <label for="productFeatured">Featured</label>
+                            <select id="productFeatured">
+                                <option value="false">No</option>
+                                <option value="true">Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="productActive">Status</label>
+                            <select id="productActive">
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save Product</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideProductForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="productsMessage"></div>
+            <div id="productsLoading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+            </div>
+            <table class="table" id="productsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Users Section -->
+        <div id="users" class="content-section">
+            <h2 class="section-title">Users</h2>
+            <div id="usersMessage"></div>
+            <div id="usersLoading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+            </div>
+            <table class="table" id="usersTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Verified</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentEditingCategory = null;
+        let currentEditingProduct = null;
+
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('adminToken');
+            const user = JSON.parse(localStorage.getItem('adminUser') || '{}');
+            
+            if (!token || !user.id) {
+                window.location.href = 'admin-login.html';
+                return false;
+            }
+            
+            document.getElementById('adminName').textContent = user.name || 'Admin';
+            return token;
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminUser');
+            window.location.href = 'admin-login.html';
+        }
+
+        // Show section
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load data based on section
+            if (sectionName === 'dashboard') {
+                loadDashboardStats();
+            } else if (sectionName === 'categories') {
+                loadCategories();
+            } else if (sectionName === 'products') {
+                loadProducts();
+                loadCategoriesForDropdown();
+            } else if (sectionName === 'users') {
+                loadUsers();
+            }
+        }
+
+        // API helper function
+        async function apiCall(endpoint, options = {}) {
+            const token = checkAuth();
+            if (!token) return null;
+            
+            const config = {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    ...options.headers
+                },
+                ...options
+            };
+            
+            if (options.body && !(options.body instanceof FormData)) {
+                config.headers['Content-Type'] = 'application/json';
+                config.body = JSON.stringify(options.body);
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, config);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.message || 'API Error');
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        // Dashboard functions
+        async function loadDashboardStats() {
+            try {
+                const data = await apiCall('/admin/dashboard');
+                if (data.success) {
+                    const stats = data.data.stats;
+                    document.getElementById('totalUsers').textContent = stats.totalUsers;
+                    document.getElementById('totalProducts').textContent = stats.totalProducts;
+                    document.getElementById('totalCategories').textContent = stats.totalCategories;
+                    document.getElementById('activeProducts').textContent = stats.activeProducts;
+                }
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+            }
+        }
+
+        // Category functions
+        function showCategoryForm(category = null) {
+            currentEditingCategory = category;
+            const container = document.getElementById('categoryFormContainer');
+            const form = document.getElementById('categoryForm');
+            
+            if (category) {
+                document.getElementById('categoryName').value = category.name || '';
+                document.getElementById('categoryDescription').value = category.description || '';
+                document.getElementById('categoryActive').value = category.isActive ? 'true' : 'false';
+                form.querySelector('button[type="submit"]').textContent = 'Update Category';
+            } else {
+                form.reset();
+                form.querySelector('button[type="submit"]').textContent = 'Save Category';
+            }
+            
+            container.classList.add('active');
+        }
+
+        function hideCategoryForm() {
+            document.getElementById('categoryFormContainer').classList.remove('active');
+            document.getElementById('categoryForm').reset();
+            currentEditingCategory = null;
+        }
+
+        async function loadCategories() {
+            const loading = document.getElementById('categoriesLoading');
+            const table = document.getElementById('categoriesTable');
+            const tbody = document.getElementById('categoriesTableBody');
+            
+            loading.style.display = 'block';
+            table.style.display = 'none';
+            
+            try {
+                const data = await apiCall('/categories');
+                if (data.success) {
+                    tbody.innerHTML = data.data.categories.map(category => `
+                        <tr>
+                            <td>
+                                ${category.image ? `<img src="${API_BASE.replace('/api', '')}${category.image}" alt="${category.name}">` : '-'}
+                            </td>
+                            <td>${category.name}</td>
+                            <td>${category.description || '-'}</td>
+                            <td>
+                                <span style="color: ${category.isActive ? 'green' : 'red'}">
+                                    ${category.isActive ? 'Active' : 'Inactive'}
+                                </span>
+                            </td>
+                            <td>${new Date(category.createdAt).toLocaleDateString()}</td>
+                            <td class="action-btns">
+                                <button class="btn btn-edit btn-sm" onclick="showCategoryForm(${JSON.stringify(category).replace(/"/g, '&quot;')})">Edit</button>
+                                <button class="btn btn-delete btn-sm" onclick="deleteCategory('${category._id}')">Delete</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                    
+                    table.style.display = 'table';
+                }
+            } catch (error) {
+                showMessage('categoriesMessage', error.message, 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Category form submit
+        document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('name', document.getElementById('categoryName').value);
+            formData.append('description', document.getElementById('categoryDescription').value);
+            formData.append('isActive', document.getElementById('categoryActive').value);
+            
+            const imageFile = document.getElementById('categoryImage').files[0];
+            if (imageFile) {
+                formData.append('categoryImage', imageFile);
+            }
+            
+            try {
+                let endpoint, method;
+                if (currentEditingCategory) {
+                    endpoint = `/categories/${currentEditingCategory._id}`;
+                    method = 'PUT';
+                } else {
+                    endpoint = '/categories';
+                    method = 'POST';
+                }
+                
+                const data = await apiCall(endpoint, {
+                    method,
+                    body: formData
+                });
+                
+                if (data.success) {
+                    showMessage('categoriesMessage', data.message, 'success');
+                    hideCategoryForm();
+                    loadCategories();
+                }
+            } catch (error) {
+                showMessage('categoriesMessage', error.message, 'error');
+            }
+        });
+
+        async function deleteCategory(categoryId) {
+            if (!confirm('Are you sure you want to delete this category?')) return;
+            
+            try {
+                const data = await apiCall(`/categories/${categoryId}`, { method: 'DELETE' });
+                if (data.success) {
+                    showMessage('categoriesMessage', data.message, 'success');
+                    loadCategories();
+                }
+            } catch (error) {
+                showMessage('categoriesMessage', error.message, 'error');
+            }
+        }
+
+        // Product functions
+        function showProductForm(product = null) {
+            currentEditingProduct = product;
+            const container = document.getElementById('productFormContainer');
+            const form = document.getElementById('productForm');
+            
+            if (product) {
+                document.getElementById('productName').value = product.name || '';
+                document.getElementById('productCategory').value = product.category._id || '';
+                document.getElementById('productPrice').value = product.price || '';
+                document.getElementById('productDiscountPrice').value = product.discountPrice || '';
+                document.getElementById('productStock').value = product.stock || '';
+                document.getElementById('productBrand').value = product.brand || '';
+                document.getElementById('productDescription').value = product.description || '';
+                document.getElementById('productTags').value = product.tags ? product.tags.join(', ') : '';
+                document.getElementById('productFeatured').value = product.isFeatured ? 'true' : 'false';
+                document.getElementById('productActive').value = product.isActive ? 'true' : 'false';
+                form.querySelector('button[type="submit"]').textContent = 'Update Product';
+                
+                // Make images optional for editing
+                document.getElementById('productImages').required = false;
+            } else {
+                form.reset();
+                document.getElementById('productImages').required = true;
+                form.querySelector('button[type="submit"]').textContent = 'Save Product';
+            }
+            
+            container.classList.add('active');
+        }
+
+        function hideProductForm() {
+            document.getElementById('productFormContainer').classList.remove('active');
+            document.getElementById('productForm').reset();
+            currentEditingProduct = null;
+        }
+
+        async function loadProducts() {
+            const loading = document.getElementById('productsLoading');
+            const table = document.getElementById('productsTable');
+            const tbody = document.getElementById('productsTableBody');
+            
+            loading.style.display = 'block';
+            table.style.display = 'none';
+            
+            try {
+                const data = await apiCall('/products?limit=50');
+                if (data.success) {
+                    tbody.innerHTML = data.data.products.map(product => `
+                        <tr>
+                            <td>
+                                ${product.images && product.images[0] ? `<img src="${API_BASE.replace('/api', '')}${product.images[0]}" alt="${product.name}">` : '-'}
+                            </td>
+                            <td>${product.name}</td>
+                            <td>${product.category ? product.category.name : '-'}</td>
+                            <td>$${product.price}${product.discountPrice ? ` <small style="color: green;">($${product.discountPrice})</small>` : ''}</td>
+                            <td>${product.stock}</td>
+                            <td>
+                                <span style="color: ${product.isActive ? 'green' : 'red'}">
+                                    ${product.isActive ? 'Active' : 'Inactive'}
+                                </span>
+                            </td>
+                            <td class="action-btns">
+                                <button class="btn btn-edit btn-sm" onclick='showProductForm(${JSON.stringify(product)})'>Edit</button>
+                                <button class="btn btn-delete btn-sm" onclick="deleteProduct('${product._id}')">Delete</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                    
+                    table.style.display = 'table';
+                }
+            } catch (error) {
+                showMessage('productsMessage', error.message, 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        async function loadCategoriesForDropdown() {
+            try {
+                const data = await apiCall('/categories?active=true');
+                if (data.success) {
+                    const select = document.getElementById('productCategory');
+                    select.innerHTML = '<option value="">Select Category</option>' + 
+                        data.data.categories.map(cat => `<option value="${cat._id}">${cat.name}</option>`).join('');
+                }
+            } catch (error) {
+                console.error('Error loading categories for dropdown:', error);
+            }
+        }
+
+        // Product form submit
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('name', document.getElementById('productName').value);
+            formData.append('category', document.getElementById('productCategory').value);
+            formData.append('price', document.getElementById('productPrice').value);
+            formData.append('discountPrice', document.getElementById('productDiscountPrice').value);
+            formData.append('stock', document.getElementById('productStock').value);
+            formData.append('brand', document.getElementById('productBrand').value);
+            formData.append('description', document.getElementById('productDescription').value);
+            formData.append('tags', document.getElementById('productTags').value);
+            formData.append('isFeatured', document.getElementById('productFeatured').value);
+            formData.append('isActive', document.getElementById('productActive').value);
+            
+            const imageFiles = document.getElementById('productImages').files;
+            for (let i = 0; i < imageFiles.length; i++) {
+                formData.append('productImages', imageFiles[i]);
+            }
+            
+            try {
+                let endpoint, method;
+                if (currentEditingProduct) {
+                    endpoint = `/products/${currentEditingProduct._id}`;
+                    method = 'PUT';
+                } else {
+                    endpoint = '/products';
+                    method = 'POST';
+                }
+                
+                const data = await apiCall(endpoint, {
+                    method,
+                    body: formData
+                });
+                
+                if (data.success) {
+                    showMessage('productsMessage', data.message, 'success');
+                    hideProductForm();
+                    loadProducts();
+                }
+            } catch (error) {
+                showMessage('productsMessage', error.message, 'error');
+            }
+        });
+
+        async function deleteProduct(productId) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            
+            try {
+                const data = await apiCall(`/products/${productId}`, { method: 'DELETE' });
+                if (data.success) {
+                    showMessage('productsMessage', data.message, 'success');
+                    loadProducts();
+                }
+            } catch (error) {
+                showMessage('productsMessage', error.message, 'error');
+            }
+        }
+
+        // Users functions
+        async function loadUsers() {
+            const loading = document.getElementById('usersLoading');
+            const table = document.getElementById('usersTable');
+            const tbody = document.getElementById('usersTableBody');
+            
+            loading.style.display = 'block';
+            table.style.display = 'none';
+            
+            try {
+                const data = await apiCall('/admin/users?limit=50');
+                if (data.success) {
+                    tbody.innerHTML = data.data.users.map(user => `
+                        <tr>
+                            <td>${user.name}</td>
+                            <td>${user.email}</td>
+                            <td>${user.phone || '-'}</td>
+                            <td>
+                                <span style="color: ${user.isVerified ? 'green' : 'orange'}">
+                                    ${user.isVerified ? 'Verified' : 'Unverified'}
+                                </span>
+                            </td>
+                            <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                            <td class="action-btns">
+                                <button class="btn btn-edit btn-sm" onclick="toggleUserVerification('${user._id}', ${!user.isVerified})">
+                                    ${user.isVerified ? 'Unverify' : 'Verify'}
+                                </button>
+                                <button class="btn btn-delete btn-sm" onclick="deleteUser('${user._id}')">Delete</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                    
+                    table.style.display = 'table';
+                }
+            } catch (error) {
+                showMessage('usersMessage', error.message, 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        async function toggleUserVerification(userId, isVerified) {
+            try {
+                const data = await apiCall(`/admin/users/${userId}`, {
+                    method: 'PUT',
+                    body: { isVerified }
+                });
+                
+                if (data.success) {
+                    showMessage('usersMessage', data.message, 'success');
+                    loadUsers();
+                }
+            } catch (error) {
+                showMessage('usersMessage', error.message, 'error');
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user?')) return;
+            
+            try {
+                const data = await apiCall(`/admin/users/${userId}`, { method: 'DELETE' });
+                if (data.success) {
+                    showMessage('usersMessage', data.message, 'success');
+                    loadUsers();
+                }
+            } catch (error) {
+                showMessage('usersMessage', error.message, 'error');
+            }
+        }
+
+        // Utility function to show messages
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="message ${type}">${message}</div>`;
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 5000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkAuth()) {
+                loadDashboardStats();
+            }
+        });
+    </script>
+</body>
+</html>

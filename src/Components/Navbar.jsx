@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import { ProductsData } from "../context/Context";
-import { FiShoppingBag, FiUser } from "react-icons/fi";
+import { FiShoppingBag, FiUser, FiSun, FiMoon } from "react-icons/fi";
 import { IoIosSearch } from "react-icons/io";
 import { MdMenu } from "react-icons/md";
 import { motion, AnimatePresence } from "framer-motion";
@@ -24,6 +24,13 @@ function Navbar() {
     inputVariants,
     listItemVariants,
     addCart,
+    getCartItemsCount,
+    isDarkMode,
+    toggleTheme,
+    // Authentication state
+    isAuthenticated,
+    user,
+    logout,
   } = useContext(ProductsData);
 
   const location = useLocation();
@@ -32,8 +39,10 @@ function Navbar() {
   return (
     <div className="font-poppins justify-between text-black overflow-x-hidden">
       <motion.div
-        className={`fixed top-0 left-0 w-full h-22 z-50 transition-colors duration-500 ${
-          isScroll ? "bg-black shadow-md" : "bg-transparent"
+        className={`fixed top-0 left-0 w-full h-22 z-50 transition-colors duration-500 backdrop-blur-md ${
+          isScroll 
+            ? (isDarkMode ? "bg-black/95 shadow-md" : "bg-white/95 shadow-md") 
+            : "bg-transparent"
         }`}
       >
         <div className="max-w-7xl mx-auto relative px-4 sm:px-6 py-2 sm:py-3 flex justify-center items-center">
@@ -54,7 +63,9 @@ function Navbar() {
           </Link>
 
           {/* Right Side Icons */}
-          <div className="absolute right-4 sm:right-6 top-2 sm:top-6 flex gap-3 sm:gap-6 text-red-500">
+          <div className={`absolute right-4 sm:right-6 top-2 sm:top-6 flex gap-3 sm:gap-6 transition-colors duration-300 ${
+            isDarkMode ? 'text-red-500' : 'text-red-600'
+          }`}>
             {/* Cart */}
             <div className="relative flex items-center">
               <Link
@@ -62,9 +73,9 @@ function Navbar() {
                 className="hover:text-white transition-all duration-300 border-b-2 border-transparent hover:border-white"
               >
                 <FiShoppingBag className="text-2xl" />
-                {addCart.length > 0 && (
+                {getCartItemsCount() > 0 && (
                   <span className="absolute -top-2 -right-2 h-5 w-5 bg-green-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
-                    {addCart.length}
+                    {getCartItemsCount()}
                   </span>
                 )}
               </Link>
@@ -88,23 +99,81 @@ function Navbar() {
                   variants={dropdownVariants}
                   className="absolute right-6 top-14 bg-black shadow-lg rounded-md w-56 z-50 font-poppins text-red-500"
                 >
-                  {[
-                    { to: "/signin", text: "SIGN IN" },
-                    { to: "/orders", text: "MY ORDERS" },
-                    { to: "/account", text: "ACCOUNT SETTINGS" },
-                    { to: "/address", text: "ADDRESS BOOK" },
-                    { to: "/wallet", text: "WALLET" },
-                    { to: "/saved", text: "SAVED ITEMS" },
-                    { to: "/appointments", text: "MY APPOINTMENTS" },
-                  ].map((item, i) => (
-                    <Link
-                      key={i}
-                      to={item.to}
-                      className="block px-4 py-2 mt-2 text-sm font-medium text-red-500 hover:bg-red-600 hover:text-white"
+                  {/* User greeting if authenticated */}
+                  {isAuthenticated && user && (
+                    <div className="px-4 py-3 border-b border-gray-600">
+                      <p className="text-xs text-gray-400">Welcome back,</p>
+                      <p className="text-sm font-semibold text-red-500 truncate">
+                        {user.name || user.email}
+                      </p>
+                    </div>
+                  )}
+                  
+                  {/* Authentication Button - Sign In or Sign Out */}
+                  {isAuthenticated ? (
+                    <button
+                      onClick={() => {
+                        logout();
+                        setProfileOpen(false);
+                      }}
+                      className="w-full text-left px-4 py-2 mt-2 text-sm font-medium bg-red-600 text-white hover:bg-red-700 transition-colors duration-200"
                     >
-                      {item.text}
+                      SIGN OUT
+                    </button>
+                  ) : (
+                    <Link
+                      to="/signin"
+                      className="block px-4 py-2 mt-2 text-sm font-medium text-red-500 hover:bg-red-600 hover:text-white transition-colors duration-200"
+                    >
+                      SIGN IN
                     </Link>
-                  ))}
+                  )}
+                  
+                  {/* Protected menu items - only show if authenticated */}
+                  {isAuthenticated && (
+                    <>
+                      {[
+                        { to: "/orders", text: "MY ORDERS" },
+                        { to: "/account", text: "ACCOUNT SETTINGS" },
+                        { to: "/address", text: "ADDRESS BOOK" },
+                        { to: "/wallet", text: "WALLET" },
+                        { to: "/saved", text: "SAVED ITEMS" },
+                        { to: "/appointments", text: "MY APPOINTMENTS" },
+                      ].map((item, i) => (
+                        <Link
+                          key={i}
+                          to={item.to}
+                          className="block px-4 py-2 mt-2 text-sm font-medium text-red-500 hover:bg-red-600 hover:text-white transition-colors duration-200"
+                        >
+                          {item.text}
+                        </Link>
+                      ))}
+                    </>
+                  )}
+                  
+                  {/* Public menu items for non-authenticated users */}
+                  {!isAuthenticated && (
+                    <>
+                      <Link
+                        to="/signup"
+                        className="block px-4 py-2 mt-2 text-sm font-medium text-red-500 hover:bg-red-600 hover:text-white transition-colors duration-200"
+                      >
+                        CREATE ACCOUNT
+                      </Link>
+                      <Link
+                        to="/about"
+                        className="block px-4 py-2 mt-2 text-sm font-medium text-red-500 hover:bg-red-600 hover:text-white transition-colors duration-200"
+                      >
+                        ABOUT US
+                      </Link>
+                      <Link
+                        to="/contact"
+                        className="block px-4 py-2 mt-2 text-sm font-medium text-red-500 hover:bg-red-600 hover:text-white transition-colors duration-200"
+                      >
+                        CONTACT
+                      </Link>
+                    </>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -184,6 +253,14 @@ function Navbar() {
               )}
             </AnimatePresence>
 
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="hover:text-white transition-all duration-300 border-b-2 border-transparent hover:border-white"
+            >
+              {isDarkMode ? <FiSun className="text-2xl" /> : <FiMoon className="text-2xl" />}
+            </button>
+
             {/* Menu */}
             <div>
               <button
@@ -195,8 +272,10 @@ function Navbar() {
 
               {/* Sidebar */}
               <div
-                className={`fixed top-0 right-0 h-full w-[320px] sm:w-[400px] bg-black shadow-2xl z-50 transform transition-transform duration-300 ${
+                className={`fixed top-0 right-0 h-full w-[320px] sm:w-[400px] shadow-2xl z-50 transform transition-all duration-300 ${
                   isOpen ? "translate-x-0" : "translate-x-full"
+                } ${
+                  isDarkMode ? 'bg-black' : 'bg-white'
                 }`}
               >
                 <div className="absolute top-4 right-4 flex items-center p-4">
@@ -207,19 +286,95 @@ function Navbar() {
                     <IoCloseSharp size={24} />
                   </button>
                 </div>
-                <nav className="mt-14 flex flex-col p-6 space-y-4 font-poppins text-red-500">
-                  <Link to="/" className="hover:text-white">
+                {/* User greeting in sidebar if authenticated */}
+                {isAuthenticated && user && (
+                  <div className="px-6 pt-4 pb-2 border-b border-gray-600">
+                    <p className="text-xs text-gray-400">Signed in as</p>
+                    <p className={`text-sm font-semibold truncate ${
+                      isDarkMode ? 'text-red-500' : 'text-red-600'
+                    }`}>
+                      {user.name || user.email}
+                    </p>
+                  </div>
+                )}
+                
+                <nav className={`mt-14 flex flex-col p-6 space-y-4 font-poppins transition-colors duration-300 ${
+                  isDarkMode ? 'text-red-500' : 'text-red-600'
+                }`}>
+                  <Link to="/" className={`transition-colors duration-200 ${
+                    isDarkMode ? 'hover:text-white' : 'hover:text-red-800'
+                  }`}>
                     Home
                   </Link>
-                  <Link to="/services" className="hover:text-white">
+                  <Link to="/products" className={`transition-colors duration-200 ${
+                    isDarkMode ? 'hover:text-white' : 'hover:text-red-800'
+                  }`}>
+                    Products
+                  </Link>
+                  <Link to="/services" className={`transition-colors duration-200 ${
+                    isDarkMode ? 'hover:text-white' : 'hover:text-red-800'
+                  }`}>
                     Services
                   </Link>
-                  <Link to="/about" className="hover:text-white">
+                  <Link to="/about" className={`transition-colors duration-200 ${
+                    isDarkMode ? 'hover:text-white' : 'hover:text-red-800'
+                  }`}>
                     About
                   </Link>
-                  <Link to="/contact" className="hover:text-white">
+                  <Link to="/contact" className={`transition-colors duration-200 ${
+                    isDarkMode ? 'hover:text-white' : 'hover:text-red-800'
+                  }`}>
                     Contact
                   </Link>
+                  
+                  {/* Authentication Section */}
+                  <div className="pt-4 border-t border-gray-600">
+                    {isAuthenticated ? (
+                      <>
+                        <Link to="/account" className={`block transition-colors duration-200 mb-3 ${
+                          isDarkMode ? 'hover:text-white' : 'hover:text-red-800'
+                        }`}>
+                          My Account
+                        </Link>
+                        <button
+                          onClick={() => {
+                            logout();
+                            setisOpen(false);
+                          }}
+                          className={`w-full text-left py-2 px-4 rounded-lg font-medium transition-colors duration-200 ${
+                            isDarkMode 
+                              ? 'bg-red-600 text-white hover:bg-red-700' 
+                              : 'bg-red-600 text-white hover:bg-red-700'
+                          }`}
+                        >
+                          Sign Out
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <Link 
+                          to="/signin" 
+                          className={`block py-2 px-4 rounded-lg font-medium transition-colors duration-200 mb-2 ${
+                            isDarkMode 
+                              ? 'bg-transparent border border-red-500 text-red-500 hover:bg-red-500 hover:text-white' 
+                              : 'bg-transparent border border-red-600 text-red-600 hover:bg-red-600 hover:text-white'
+                          }`}
+                        >
+                          Sign In
+                        </Link>
+                        <Link 
+                          to="/signup" 
+                          className={`block py-2 px-4 rounded-lg font-medium transition-colors duration-200 ${
+                            isDarkMode 
+                              ? 'bg-red-600 text-white hover:bg-red-700' 
+                              : 'bg-red-600 text-white hover:bg-red-700'
+                          }`}
+                        >
+                          Create Account
+                        </Link>
+                      </>
+                    )}
+                  </div>
                 </nav>
               </div>
 

@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useContext } from "react";
+import { ProductsData } from "../context/Context";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -14,6 +15,8 @@ import Car from "../assets/Car.jpg";
 import In from "../assets/Insurance.jpg";
 
 function Show() {
+  const { isDarkMode } = useContext(ProductsData);
+  
   const slides = [
     {
       title: "Partner Program",
@@ -44,7 +47,9 @@ function Show() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-lg sm:text-xl md:text-3xl font-extrabold text-center"
+          className={`text-lg sm:text-xl md:text-3xl font-extrabold text-center transition-colors duration-300 ${
+            isDarkMode ? 'text-white' : 'text-gray-900'
+          }`}
         >
           Our Services
         </motion.h2>

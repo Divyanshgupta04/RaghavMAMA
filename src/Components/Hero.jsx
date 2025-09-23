@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
+import { ProductsData } from '../context/Context'
+import { motion } from 'framer-motion'
 import Show from './Show'
 import Partner from '../assets/Partner.jpg'
 import Pan from '../assets/Pan.jpg'
@@ -11,6 +13,7 @@ import li from '../assets/li.jpg'
 
 function Hero() {
   const [hoveredItem, setHoveredItem] = useState(null)
+  const { isDarkMode } = useContext(ProductsData)
 
   const handleMouseEnter = (item) => {
     setHoveredItem(item)
@@ -20,143 +23,85 @@ function Hero() {
     setHoveredItem(null)
   }
 
+  const categories = [
+    { id: 'partner', name: 'Partner Program', image: Partner },
+    { id: 'pan', name: 'Pan Card', image: Pan },
+    { id: 'insurance', name: 'Insurance', image: In },
+    { id: 'service', name: 'Service', image: service },
+    { id: 'tax', name: 'Tax', image: Tax },
+    { id: 'land', name: 'Land Record', image: land },
+    { id: 'certificate', name: 'Certificate', image: certi },
+    { id: 'library', name: 'Library', image: li }
+  ]
+
   return (
-    <div className='min-h-screen bg-black'>
-      <div className='flex flex-col'>
-        <h1 className='text-3xl font-bold text-red-700 ml-4 sm:ml-10 md:ml-15 mt-4 mb-5'>Category</h1>
-        <hr className='w-[90%] sm:w-[80%] md:w-[70%] ml-4 sm:ml-10 md:ml-50 mb-3 border-white'/>
+    <div className={`min-h-screen transition-all duration-500 ${
+      isDarkMode ? 'bg-black' : 'bg-gray-50'
+    }`}>
+      <div className='flex flex-col py-8'>
+        <motion.h1 
+          initial={{ opacity: 0, y: -30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className={`text-4xl font-bold ml-4 sm:ml-10 md:ml-16 mt-4 mb-8 text-gradient`}
+        >
+          Categories
+        </motion.h1>
         
-        <div className='flex flex-col text-red-700 sm:flex-row justify-around items-center mb-3'>
-          <p 
-            className='font-bold hover:cursor-pointer mb-2 sm:mb-0 flex items-center gap-2 transition-all duration-300 ease-in-out'
-            onMouseEnter={() => handleMouseEnter('partner')}
-            onMouseLeave={handleMouseLeave}
-          >
-            Partner Program
-            {hoveredItem === 'partner' && (
-              <img 
-                src={Partner} 
-                alt="Partner Program" 
-                className='w-12 h-12 object-cover rounded transition-transform duration-300 ease-in-out transform hover:scale-125'
-              />
-            )}
-          </p>
-          
-          <p 
-            className='font-bold hover:cursor-pointer sm:mr-10 md:mr-40 flex items-center gap-2 transition-all duration-300 ease-in-out'
-            onMouseEnter={() => handleMouseEnter('pan')}
-            onMouseLeave={handleMouseLeave}
-          >
-            Pan Card
-            {hoveredItem === 'pan' && (
-              <img 
-                src={Pan}
-                alt="Pan Card" 
-                className='w-12 h-12 object-cover rounded transition-transform duration-300 ease-in-out transform hover:scale-125'
-              />
-            )}
-          </p>
+        {/* Modern Category Grid */}
+        <div className='max-w-6xl mx-auto px-4 sm:px-6 lg:px-8'>
+          <div className='grid grid-cols-2 md:grid-cols-4 gap-6'>
+            {categories.map((category, index) => (
+              <motion.div
+                key={category.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                whileHover={{ y: -5 }}
+                className={`relative group cursor-pointer rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-500 ${
+                  isDarkMode ? 'bg-gray-800' : 'bg-white'
+                }`}
+                onMouseEnter={() => handleMouseEnter(category.id)}
+                onMouseLeave={handleMouseLeave}
+              >
+                {/* Category Image */}
+                <div className="aspect-square overflow-hidden">
+                  <img 
+                    src={category.image}
+                    alt={category.name}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                  
+                  {/* Overlay */}
+                  <div className={`absolute inset-0 transition-opacity duration-300 ${
+                    hoveredItem === category.id ? 'opacity-100' : 'opacity-0'
+                  } bg-gradient-to-t from-black/70 via-transparent to-transparent`} />
+                </div>
+                
+                {/* Category Name */}
+                <div className={`absolute bottom-0 left-0 right-0 p-4 transform transition-all duration-300 ${
+                  hoveredItem === category.id ? 'translate-y-0' : 'translate-y-2'
+                }`}>
+                  <h3 className={`font-bold text-sm md:text-base text-center transition-colors duration-300 ${
+                    hoveredItem === category.id 
+                      ? 'text-white' 
+                      : (isDarkMode ? 'text-blue-400' : 'text-blue-600')
+                  }`}>
+                    {category.name}
+                  </h3>
+                </div>
+                
+                {/* Hover Effect Border */}
+                <div className={`absolute inset-0 border-2 rounded-2xl transition-all duration-300 ${
+                  hoveredItem === category.id 
+                    ? (isDarkMode ? 'border-blue-400' : 'border-blue-600')
+                    : 'border-transparent'
+                }`} />
+              </motion.div>
+            ))}
+          </div>
         </div>
-        <hr className='w-[90%] sm:w-[80%] md:w-[70%] ml-4 sm:ml-10 md:ml-50 mt-2 mb-3 border-white'/>
-        
-        <div className='flex flex-col text-red-700 sm:flex-row justify-around items-center mb-3'>
-          <p 
-            className='font-bold hover:cursor-pointer sm:ml-10 md:ml-40 mb-2 sm:mb-0 flex items-center gap-2 transition-all duration-300 ease-in-out'
-            onMouseEnter={() => handleMouseEnter('insurance')}
-            onMouseLeave={handleMouseLeave}
-          >
-            Insurance
-            {hoveredItem === 'insurance' && (
-              <img 
-                src={In} 
-                alt="Insurance" 
-                className='w-12 h-12 object-cover rounded transition-transform duration-300 ease-in-out transform hover:scale-125'
-              />
-            )}
-          </p>
-          
-          <p 
-            className='font-bold hover:cursor-pointer flex items-center gap-2 transition-all duration-300 ease-in-out'
-            onMouseEnter={() => handleMouseEnter('service')}
-            onMouseLeave={handleMouseLeave}
-          >
-            Service
-            {hoveredItem === 'service' && (
-              <img 
-                src={service} 
-                alt="Service" 
-                className='w-12 h-12 object-cover rounded transition-transform duration-300 ease-in-out transform hover:scale-125'
-              />
-            )}
-          </p>
-        </div>
-        <hr className='w-[90%] sm:w-[80%] md:w-[70%] ml-4 sm:ml-10 md:ml-50 mt-2 mb-3 border-white'/>
-        
-        <div className='flex flex-col text-red-700 sm:flex-row justify-around items-center mb-3'>
-          <p 
-            className='font-bold hover:cursor-pointer mb-2 sm:mb-0 flex items-center gap-2 transition-all duration-300 ease-in-out'
-            onMouseEnter={() => handleMouseEnter('tax')}
-            onMouseLeave={handleMouseLeave}
-          >
-            Tax
-            {hoveredItem === 'tax' && (
-              <img 
-                src={Tax} 
-                alt="Tax" 
-                className='w-12 h-12 object-cover rounded transition-transform duration-300 ease-in-out transform hover:scale-125'
-              />
-            )}
-          </p>
-          
-          <p 
-            className='font-bold hover:cursor-pointer sm:mr-10 md:mr-70 flex items-center gap-2 transition-all duration-300 ease-in-out'
-            onMouseEnter={() => handleMouseEnter('land')}
-            onMouseLeave={handleMouseLeave}
-          >
-            Land Record
-            {hoveredItem === 'land' && (
-              <img 
-                src={land}
-                alt="Land Record" 
-                className='w-12 h-12 object-cover rounded transition-transform duration-300 ease-in-out transform hover:scale-125'
-              />
-            )}
-          </p>
-        </div>
-        <hr className='w-[90%] sm:w-[80%] md:w-[70%] ml-4 sm:ml-10 md:ml-50 mt-2 mb-3 border-white'/>
-        
-        <div className='flex flex-col text-red-700 sm:flex-row justify-around items-center mb-3'>
-          <p 
-            className='font-bold hover:cursor-pointer sm:ml-5 md:ml-20 mb-2 sm:mb-0 flex items-center gap-2 transition-all duration-300 ease-in-out'
-            onMouseEnter={() => handleMouseEnter('certificate')}
-            onMouseLeave={handleMouseLeave}
-          >
-            Certificate
-            {hoveredItem === 'certificate' && (
-              <img 
-                src={certi}
-                alt="Certificate" 
-                className='w-12 h-12 object-cover rounded transition-transform duration-300 ease-in-out transform hover:scale-125'
-              />
-            )}
-          </p>
-          
-          <p 
-            className='font-bold hover:cursor-pointer sm:mr-5 md:mr-20 flex items-center gap-2 transition-all duration-300 ease-in-out'
-            onMouseEnter={() => handleMouseEnter('library')}
-            onMouseLeave={handleMouseLeave}
-          >
-            Library
-            {hoveredItem === 'library' && (
-              <img 
-                src={li}
-                alt="Library" 
-                className='w-12 h-12 object-cover rounded transition-transform duration-300 ease-in-out transform hover:scale-125'
-              />
-            )}
-          </p>
-        </div>
-        <hr className='w-[90%] sm:w-[80%] md:w-[70%] ml-4 sm:ml-10 md:ml-50 mt-2 border-white'/>
       </div>
       
       <Show/>
